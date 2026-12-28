@@ -1,108 +1,159 @@
 @extends('layouts.main')
+
 @section('content')
+
+@php
+    $editing = $contact->exists;
+    $selectedGender = old('gender', $contact->gender);
+    $genderOptions = ['Female', 'Male'];
+
+    if (
+        is_string($selectedGender) &&
+        $selectedGender !== '' &&
+        ! in_array($selectedGender, $genderOptions, true)
+    ) {
+        $genderOptions[] = $selectedGender;
+    }
+@endphp
+
 <main class="py-10">
-<div class="mx-auto w-full max-w-6xl px-4 sm:px-6">
-    <div class="grid grid-cols-1 gap-4 md:grid-cols-12">
-    <div class="min-w-0 md:col-span-12">
-    <div class="overflow-hidden rounded-lg border border-gray-300 bg-white shadow-sm">
-    <div class="border-b border-gray-200 bg-gray-50 px-5 py-4">
-        <strong>
-        Add New Contact
-        </strong>
+    <div class="mx-auto w-full max-w-6xl px-4 sm:px-6">
+        <div class="overflow-hidden rounded-lg border border-gray-300 bg-white shadow-sm">
+
+            <div class="border-b border-gray-200 bg-gray-50 px-5 py-4">
+                <h1 class="text-xl font-semibold">
+                    {{ $editing ? 'Edit Contact' : 'Add New Contact' }}
+                </h1>
+            </div>
+
+            <form class="p-5" method="POST"
+                action="{{ $editing ? route('contacts.update', $contact) : route('contacts.store') }}">
+
+                @csrf
+
+                @if ($editing)
+                    @method('PUT')
+                @endif
+
+                <div class="mb-4">
+                    <label for="fullname" class="mb-1 block font-medium">
+                        Name
+                    </label>
+
+                    <input
+                        id="fullname"
+                        name="name"
+                        type="text"
+                        autocomplete="name"
+                        required
+                        maxlength="255"
+                        value="{{ old('name', $contact->name) }}"
+                        class="block w-full rounded-md border border-gray-300 px-3 py-2">
+
+                    @error('name')
+                        <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="mb-4">
+                    <label for="gender" class="mb-1 block font-medium">
+                        Gender
+                    </label>
+
+                    <select id="gender" name="gender"
+                        class="block w-full rounded-md border border-gray-300 px-3 py-2">
+
+                        <option value="">Select Gender</option>
+
+                        @foreach ($genderOptions as $gender)
+                            <option value="{{ $gender }}"
+                                @selected($selectedGender === $gender)>
+                                {{ $gender }}
+                            </option>
+                        @endforeach
+
+                    </select>
+
+                    @error('gender')
+                        <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="mb-4">
+                    <label for="email" class="mb-1 block font-medium">
+                        Email
+                    </label>
+
+                    <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        maxlength="255"
+                        value="{{ old('email', $contact->email) }}"
+                        class="block w-full rounded-md border border-gray-300 px-3 py-2">
+
+                    @error('email')
+                        <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="mb-4">
+                    <label for="phone" class="mb-1 block font-medium">
+                        Phone
+                    </label>
+
+                    <input
+                        id="phone"
+                        name="phone"
+                        type="text"
+                        maxlength="255"
+                        value="{{ old('phone', $contact->phone) }}"
+                        class="block w-full rounded-md border border-gray-300 px-3 py-2">
+
+                    @error('phone')
+                        <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="mb-4">
+                    <label for="company_id" class="mb-1 block font-medium">
+                        Company
+                    </label>
+
+                    <select id="company_id" name="company_id"
+                        class="block w-full rounded-md border border-gray-300 px-3 py-2">
+
+                        <option value="">No company</option>
+
+                        @foreach ($companies as $company)
+                            <option value="{{ $company->id }}"
+                                @selected((string) old('company_id', $contact->company_id) === (string) $company->id)>
+                                {{ $company->name }}
+                            </option>
+                        @endforeach
+
+                    </select>
+
+                    @error('company_id')
+                        <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <hr class="my-5 border-gray-200">
+
+                <button type="submit"
+                    class="rounded-md border border-blue-600 bg-blue-600 px-3 py-2 text-sm text-white hover:bg-blue-700">
+                    Save
+                </button>
+
+                <a href="{{ route('contacts.index') }}"
+                    class="ml-2 rounded-md border border-gray-500 px-3 py-2 text-sm text-gray-600 hover:bg-gray-100">
+                    Cancel
+                </a>
+
+            </form>
+        </div>
     </div>
-    <form class="p-5" id="contact-form">
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-12">
-        <div class="min-w-0 md:col-span-12">
-        <div class="mb-4 grid grid-cols-1 gap-4 md:grid-cols-12">
-        <label class="md:col-span-3 block py-2 font-medium text-gray-800" for="fullname">
-            Name
-        </label>
-        <div class="min-w-0 md:col-span-9">
-            <input aria-required="true" autocomplete="name" class="block min-w-0 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-base text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200" id="fullname" name="fullname" required="" type="text"/>
-        </div>
-        </div>
-        <div class="mb-4 grid grid-cols-1 gap-4 md:grid-cols-12">
-        <label class="md:col-span-3 block py-2 font-medium text-gray-800" for="gender">
-            Gender
-        </label>
-        <div class="min-w-0 md:col-span-9">
-            <select class="block min-w-0 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-base text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200" id="gender" name="gender">
-            <option value="">
-            Select Gender
-            </option>
-            <option value="1">
-            Female
-            </option>
-            <option value="2">
-            Male
-            </option>
-            </select>
-        </div>
-        </div>
-        <div class="mb-4 grid grid-cols-1 gap-4 md:grid-cols-12">
-        <label class="md:col-span-3 block py-2 font-medium text-gray-800" for="email">
-            Email
-        </label>
-        <div class="min-w-0 md:col-span-9">
-            <input autocomplete="email" class="block min-w-0 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-base text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200" id="email" name="email" type="email"/>
-        </div>
-        </div>
-        <div class="mb-4 grid grid-cols-1 gap-4 md:grid-cols-12">
-        <label class="md:col-span-3 block py-2 font-medium text-gray-800" for="phone">
-            Phone
-        </label>
-        <div class="min-w-0 md:col-span-9">
-            <input autocomplete="tel" class="block min-w-0 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-base text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200" id="phone" name="phone" type="tel"/>
-        </div>
-        </div>
-        <div class="mb-4 grid grid-cols-1 gap-4 md:grid-cols-12">
-        <label class="md:col-span-3 block py-2 font-medium text-gray-800" for="address">
-            Address
-        </label>
-        <div class="min-w-0 md:col-span-9">
-            <textarea autocomplete="street-address" class="block min-w-0 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-base text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200" id="address" name="address" rows="3"></textarea>
-        </div>
-        </div>
-        <div class="mb-4 grid grid-cols-1 gap-4 md:grid-cols-12">
-        <label class="md:col-span-3 block py-2 font-medium text-gray-800" for="company_id">
-            Company
-        </label>
-        <div class="min-w-0 md:col-span-9">
-            <select class="block min-w-0 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-base text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200" id="company_id" name="company_id">
-            <option value="">
-            Select Company
-            </option>
-            <option value="1">
-            Company One
-            </option>
-            <option value="2">
-            Company Two
-            </option>
-            <option value="3">
-            Company Three
-            </option>
-            </select>
-        </div>
-        </div>
-        <hr class="my-5 border-gray-200"/>
-        <div class="mb-4 grid grid-cols-1 gap-4 md:grid-cols-12">
-        <div class="min-w-0 md:col-span-9 md:col-start-4">
-            <button class="inline-flex items-center justify-center gap-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 border-blue-600 bg-blue-600 text-white hover:bg-blue-700" type="#">
-            Save
-            </button>
-            <a class="inline-flex items-center justify-center gap-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 border-gray-500 text-gray-600 hover:bg-gray-600 hover:text-white" href="{{ route('contacts.index') }}">
-            Cancel
-            </a>
-        </div>
-        </div>
-        </div>
-        </div>
-        <p class="mt-4 rounded-md bg-blue-50 p-3 text-sm text-blue-800" hidden="" id="form-status" role="status">
-        </p>
-    </form>
-    </div>
-    </div>
-    </div>
-</div>
 </main>
+
 @endsection

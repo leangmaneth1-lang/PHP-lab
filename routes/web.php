@@ -8,10 +8,8 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::resource('contacts', ContactController::class)
-    ->only(['index', 'create', 'show'])
-    ->parameters(['contacts' => 'id']);
+Route::resource('companies', CompanyController::class);
 
-Route::apiResource('companies', CompanyController::class)
-    ->only(['index', 'show'])
-    ->parameters(['companies' => 'id']);
+Route::resource('contacts', ContactController::class);
+
+   
